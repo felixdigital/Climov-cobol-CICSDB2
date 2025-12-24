@@ -1,0 +1,42 @@
+//JCLBMS  JOB (ACCOUNT),'BMS',NOTIFY=&SYSUID,
+//       MSGCLASS=A,CLASS=A,MSGLEVEL=(1,1),TIME=(0,7)
+//*-------------------------------------------------------------
+//SETPG    SET PGM=CLIMAP
+//*-------------------------------------------------------------
+//* PASO 1: COMPILACION DE MAPA BMS
+//*-------------------------------------------------------------
+//COMPIL EXEC PGM=ASMA90,REGION=2000K,PARM='SYSPARM(MAP)'
+//SYSLIB   DD DSN=DFH410.CICS.SDFHMAC,DISP=SHR
+//SYSUT1   DD SPACE=(CYL,(1,1)),UNIT=SYSDA
+//SYSUT2   DD SPACE=(CYL,(1,1)),UNIT=SYSDA
+//SYSUT3   DD SPACE=(CYL,(1,1)),UNIT=SYSDA
+//SYSLIN   DD DSN=&&LOADSET,DISP=(MOD,PASS),UNIT=SYSDA,
+//         SPACE=(800,(500,500))
+//SYSIN    DD DSN=FELIX.CURSO.MAPAS(&PGM),DISP=SHR
+//SYSPRINT DD SYSOUT=*
+//SYSUDUMP DD SYSOUT=*
+//*-------------------------------------------------------------
+//* PASO 2: LINKEDIT
+//*-------------------------------------------------------------
+//LKED     EXEC PGM=IEWL,PARM='LIST,XREF,LET',REGION=2000K,
+//         COND=(4,LT,COMPIL)
+//SYSLIN   DD DSN=&&LOADSET,DISP=(OLD,DELETE)
+//         DD DDNAME=SYSIN
+//SYSLMOD  DD DSN=FELIX.CURSO.LOAD(&PGM),DISP=SHR
+//SYSUT1   DD SPACE=(CYL,(1,1)),UNIT=SYSDA
+//SYSPRINT DD SYSOUT=*
+//SYSUDUMP DD SYSOUT=*
+//*-------------------------------------------------------------
+//* PASO 3: COPY DEL MAPA  (MAPA SIMBOLICO)
+//*-------------------------------------------------------------
+//ASMDSECT  EXEC PGM=ASMA90,REGION=2000K,
+// PARM='SYSPARM(A.DSET),DECK,NOOBJECT'
+//SYSLIB  DD DSN=DFH410.CICS.SDFHMAC,DISP=SHR
+//        DD DSN=SYS1.MACLIB,DISP=SHR
+//SYSUT1  DD SPACE=(CYL,(1,1)),UNIT=SYSDA
+//SYSUT2  DD SPACE=(CYL,(1,1)),UNIT=SYSDA
+//SYSUT3  DD SPACE=(CYL,(1,1)),UNIT=SYSDA
+//SYSPUNCH DD DSN=FELIX.CURSO.COPY(&PGM),DISP=SHR
+//SYSIN    DD DSN=FELIX.CURSO.MAPAS(&PGM),DISP=SHR
+//SYSPRINT DD SYSOUT=A
+//
